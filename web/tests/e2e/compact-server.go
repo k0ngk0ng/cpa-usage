@@ -79,7 +79,14 @@ func main() {
 			body += "=== API RESPONSE 1 ===\nStatus: 200\nBody:\n" + c.response + "\n=== RESPONSE ===\nStatus: 200\nContent-Type: application/json\n\n" + c.response + "\n"
 		}
 		must(os.WriteFile(filepath.Join(dir, "logs", "responses-2026-10-16T100000-"+c.id+".log"), []byte(body), 0600))
-		_, _, err = store.InsertUsageEvents(context.Background(), []storage.UsageEvent{{EventKey: c.id, RequestID: c.id, SessionID: "compact-e2e", Model: "codex-test", Endpoint: c.endpoint, Timestamp: time.Now().UTC().Add(time.Duration(i) * time.Second), Generate: true, TotalTokens: 42}})
+		event := storage.UsageEvent{EventKey: c.id, RequestID: c.id, SessionID: "compact-e2e", Model: "codex-test", Endpoint: c.endpoint, Timestamp: time.Now().UTC().Add(time.Duration(i) * time.Second), Generate: true, TotalTokens: 42}
+		if c.id == "text-replay" {
+			event.Model = "codex-test-with-an-extra-long-model-name"
+			event.Provider = "provider-with-an-extra-long-display-name"
+			event.LatencyMs, event.TTFTMs = 2500, 500
+			event.InputTokens, event.OutputTokens, event.ReasoningTokens, event.TotalTokens = 300, 180, 60, 480
+		}
+		_, _, err = store.InsertUsageEvents(context.Background(), []storage.UsageEvent{event})
 		must(err)
 	}
 	p := pricing.New(store)

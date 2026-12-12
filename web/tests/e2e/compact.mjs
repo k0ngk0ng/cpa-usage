@@ -49,6 +49,24 @@ try {
   browser("wait","--fn",`document.querySelector('table [data-request-id="${id}"][data-request-kind="${kind}"]') !== null`);
  }
  results.push({case:"text-compaction-list-and-old-cache-upgrade",passed:true});
+ browser("set","viewport","1280","900");
+ const rates = evaluate(`(() => {
+   const table = document.querySelector("table");
+   const column = name => Array.from(table.rows[0].cells).findIndex(cell => cell.textContent === name);
+   const row = id => table.querySelector('[data-request-id="' + id + '"]').closest("tr");
+   const tps = id => row(id).cells[column("TPS")]?.textContent;
+   const model = row("text-replay").cells[column("Model / Provider")];
+   const names = Array.from(model.querySelectorAll("[title]"));
+   return {
+     rate: tps("text-replay"), missing: tps("failed"),
+     truncated: names.length === 2 && names.every(el => el.title === el.textContent && el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow === "ellipsis"),
+     fits: table.scrollWidth <= table.parentElement.clientWidth
+   };
+ })()`);
+ assert.deepEqual(rates, {rate:"72.0",missing:"—",truncated:true,fits:true});
+ browser("screenshot",`${dir}/events-tps.png`);
+ results.push({case:"events-output-tps-and-compact-columns",passed:true});
+ browser("set","viewport","1440","900");
  for(const id of ["text-header","text-body","text-prompt","text-failed","text-replay"]) {
   browser("open",`http://127.0.0.1:18328/usage/events?range=all&request_id=${id}`);
   browser("wait","--text","Request log");
@@ -128,6 +146,13 @@ try {
  browser("open","http://127.0.0.1:18328/usage/events?range=all");
  browser("wait","--fn",'document.querySelector(\'article [data-request-id="v2"][data-request-kind="compact"]\') !== null');
  assert.equal(evaluate('document.querySelector("[role=dialog]") !== null'),false);
+ const mobileEvent = evaluate(`(() => {
+   const card = document.querySelector('article [data-request-id="text-replay"]').closest("article");
+   card.scrollIntoView({block:"center"});
+   return card.innerText;
+ })()`);
+ assert(mobileEvent.includes("72.0 TPS"));
+ assert(evaluate('document.documentElement.scrollWidth <= innerWidth'));
  browser("screenshot",`${dir}/events-cached-mobile.png`);
  results.push({case:"events-cached-mobile-after-logs-unavailable",passed:true});
 } catch(error) {

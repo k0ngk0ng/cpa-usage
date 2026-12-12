@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.10
+
+- Show average output TPS in the Events table and mobile cards using each call's output tokens and full latency. CPA does not report input processing time separately.
+- Narrow the Request type and Model / Provider columns. Long names use an ellipsis and show their full text on hover.
+
 ## 0.4.9
 
 - Display Images API prompts, uploaded references/masks and generated images directly in the Events request-log dialog, with downloads and expandable raw content.

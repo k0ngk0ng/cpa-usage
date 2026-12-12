@@ -10,6 +10,14 @@ export function formatTokens(n: number | undefined | null): string {
   return formatNumber(n ?? 0);
 }
 
+export function formatOutputTPS(outputTokens: number, latencyMs: number): string {
+  if (!Number.isFinite(outputTokens) || outputTokens <= 0) return "—";
+  if (!Number.isFinite(latencyMs) || latencyMs <= 0) return "—";
+  const rate = (outputTokens * 1000) / latencyMs;
+  if (rate < 0.1) return "<0.1";
+  return rate >= 10_000 ? formatNumber(rate) : rate.toFixed(1);
+}
+
 export function formatCost(n: number | undefined | null): string {
   if (n == null || !Number.isFinite(n) || n === 0) return "$0.00";
   if (Math.abs(n) >= 1) return "$" + n.toFixed(2);

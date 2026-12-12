@@ -8,7 +8,7 @@ import { isCompactEndpoint } from "../lib/compaction";
 import { api } from "../api/client";
 import { todayFilter, useFilter } from "../hooks/useFilter";
 import { useRefreshTick } from "../lib/refresh";
-import { formatCost, formatLatency, formatNumber, formatTimestamp } from "../lib/utils";
+import { formatCost, formatLatency, formatNumber, formatOutputTPS, formatTimestamp } from "../lib/utils";
 import type { FormEvent } from "react";
 import type { Filter, RangeKey, ResultFilter, UsageEventRecord, UsageEventsPage, RequestKindValue } from "../api/types";
 
@@ -178,8 +178,8 @@ export default function EventsPage() {
     },
     {
       header: "Model / Provider",
-      className: "w-52",
-      cellClassName: "max-w-52",
+      className: "w-36",
+      cellClassName: "max-w-36",
       cell: (r) => (
         <div className="min-w-0">
           <div className="truncate font-mono" title={r.model}>{r.model || "—"}</div>
@@ -205,7 +205,7 @@ export default function EventsPage() {
     },
     {
       header: "Request type",
-      className: "w-32",
+      className: "w-24 tracking-normal",
       cell: (event) => <RequestKindBadge event={event} kind={requestKinds[event.request_id]} checking={checkingKinds} />,
     },
     {
@@ -255,6 +255,13 @@ export default function EventsPage() {
           <div className="text-[10px] text-muted">reason {formatNumber(r.reasoning_tokens)} included</div>
         </div>
       ),
+    },
+    {
+      header: <span title="Output tokens divided by total latency in seconds">TPS</span>,
+      className: "w-16",
+      align: "right",
+      cellClassName: "whitespace-nowrap",
+      cell: (r) => formatOutputTPS(r.output_tokens, r.latency_ms),
     },
     {
       header: "Total",
@@ -402,6 +409,7 @@ function MobileEventList({
 
 function MobileEventCard({ event, onOpen, kind, checking }: { event: UsageEventRecord; onOpen: () => void; kind?: RequestKindValue; checking: boolean }) {
   const canOpen = Boolean(event.request_id);
+  const outputTPS = formatOutputTPS(event.output_tokens, event.latency_ms);
   const activate = () => {
     if (canOpen) onOpen();
   };
@@ -447,7 +455,7 @@ function MobileEventCard({ event, onOpen, kind, checking }: { event: UsageEventR
 
       <div className="mt-2"><EventTraceLinks event={event} /></div>
       <div className="mt-2 min-w-0">
-        <div className="[overflow-wrap:anywhere] font-mono text-sm font-medium text-ink">
+        <div className="truncate font-mono text-sm font-medium text-ink" title={event.model}>
           {event.model || "—"}
         </div>
         <div className="mt-0.5 truncate font-mono text-[10px] text-muted" title={event.request_id}>
@@ -480,7 +488,11 @@ function MobileEventCard({ event, onOpen, kind, checking }: { event: UsageEventR
         <MobileMetric label="Cache read" value={formatNumber(event.cached_tokens)} />
         <MobileMetric label="Cache write" value={formatNumber(event.cache_creation_tokens)} />
         <MobileMetric label="Input" value={formatNumber(eventInputTokens(event))} emphasize />
-        <MobileMetric label="Output total" value={formatNumber(event.output_tokens)} />
+        <MobileMetric
+          label="Output total"
+          value={formatNumber(event.output_tokens)}
+          detail={outputTPS === "—" ? undefined : `${outputTPS} TPS`}
+        />
         <MobileMetric label="Reasoning in output" value={formatNumber(event.reasoning_tokens)} />
         <MobileMetric label="Total" value={formatNumber(event.total_tokens)} emphasize />
         <MobileMetric label="Cost" value={formatCost(event.cost)} />
