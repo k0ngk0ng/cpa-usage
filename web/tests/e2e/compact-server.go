@@ -80,9 +80,15 @@ func main() {
 		}
 		must(os.WriteFile(filepath.Join(dir, "logs", "responses-2026-10-16T100000-"+c.id+".log"), []byte(body), 0600))
 		event := storage.UsageEvent{EventKey: c.id, RequestID: c.id, SessionID: "compact-e2e", Model: "codex-test", Endpoint: c.endpoint, Timestamp: time.Now().UTC().Add(time.Duration(i) * time.Second), Generate: true, TotalTokens: 42}
+		if c.id == "text-prompt" {
+			event.Stream = new(true)
+			event.LatencyMs, event.TTFTMs = 11830, 11040
+			event.InputTokens, event.OutputTokens, event.ReasoningTokens, event.TotalTokens = 863, 52, 8, 915
+		}
 		if c.id == "text-replay" {
 			event.Model = "codex-test-with-an-extra-long-model-name"
 			event.Provider = "provider-with-an-extra-long-display-name"
+			event.Stream = new(false)
 			event.LatencyMs, event.TTFTMs = 2500, 500
 			event.InputTokens, event.OutputTokens, event.ReasoningTokens, event.TotalTokens = 300, 180, 60, 480
 		}

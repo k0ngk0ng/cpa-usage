@@ -257,11 +257,11 @@ export default function EventsPage() {
       ),
     },
     {
-      header: <span title="Output tokens divided by total latency in seconds">TPS</span>,
+      header: <span title="≈ Output tokens ÷ (latency − TTFT) in seconds. avg uses full latency for non-streaming calls or unavailable TTFT.">TPS</span>,
       className: "w-16",
       align: "right",
       cellClassName: "whitespace-nowrap",
-      cell: (r) => formatOutputTPS(r.output_tokens, r.latency_ms),
+      cell: formatOutputTPS,
     },
     {
       header: "Total",
@@ -409,7 +409,7 @@ function MobileEventList({
 
 function MobileEventCard({ event, onOpen, kind, checking }: { event: UsageEventRecord; onOpen: () => void; kind?: RequestKindValue; checking: boolean }) {
   const canOpen = Boolean(event.request_id);
-  const outputTPS = formatOutputTPS(event.output_tokens, event.latency_ms);
+  const outputTPS = formatOutputTPS(event);
   const activate = () => {
     if (canOpen) onOpen();
   };

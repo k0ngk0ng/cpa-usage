@@ -58,14 +58,15 @@ try {
    const model = row("text-replay").cells[column("Model / Provider")];
    const names = Array.from(model.querySelectorAll("[title]"));
    return {
-     rate: tps("text-replay"), missing: tps("failed"),
+     rate: tps("text-prompt"), average: tps("text-replay"), missing: tps("failed"),
+     timing: row("text-prompt").cells[column("Latency")].innerText,
      truncated: names.length === 2 && names.every(el => el.title === el.textContent && el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow === "ellipsis"),
      fits: table.scrollWidth <= table.parentElement.clientWidth
    };
  })()`);
- assert.deepEqual(rates, {rate:"72.0",missing:"—",truncated:true,fits:true});
+ assert.deepEqual(rates, {rate:"≈65.8",average:"avg 72.0",missing:"—",timing:"11.83s\nTTFT 11.04s",truncated:true,fits:true});
  browser("screenshot",`${dir}/events-tps.png`);
- results.push({case:"events-output-tps-and-compact-columns",passed:true});
+ results.push({case:"events-output-tps-and-compact-columns",passed:true,rates});
  browser("set","viewport","1440","900");
  for(const id of ["text-header","text-body","text-prompt","text-failed","text-replay"]) {
   browser("open",`http://127.0.0.1:18328/usage/events?range=all&request_id=${id}`);
@@ -147,11 +148,13 @@ try {
  browser("wait","--fn",'document.querySelector(\'article [data-request-id="v2"][data-request-kind="compact"]\') !== null');
  assert.equal(evaluate('document.querySelector("[role=dialog]") !== null'),false);
  const mobileEvent = evaluate(`(() => {
-   const card = document.querySelector('article [data-request-id="text-replay"]').closest("article");
+   const card = document.querySelector('article [data-request-id="text-prompt"]').closest("article");
    card.scrollIntoView({block:"center"});
    return card.innerText;
  })()`);
- assert(mobileEvent.includes("72.0 TPS"));
+ assert(mobileEvent.includes("TTFT 11.04s"));
+ assert(mobileEvent.includes("≈65.8 TPS"));
+ assert(evaluate(`document.querySelector('article [data-request-id="text-replay"]').closest("article").innerText`).includes("avg 72.0 TPS"));
  assert(evaluate('document.documentElement.scrollWidth <= innerWidth'));
  browser("screenshot",`${dir}/events-cached-mobile.png`);
  results.push({case:"events-cached-mobile-after-logs-unavailable",passed:true});

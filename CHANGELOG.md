@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.11
+
+- Estimate output TPS in Events using total output tokens divided by the time remaining after TTFT. Desktop and mobile show `≈` for estimates and `avg` for full-call averages when TTFT is unusable or the call is non-streaming.
+
 ## 0.4.10
 
 - Show average output TPS in the Events table and mobile cards using each call's output tokens and full latency. CPA does not report input processing time separately.

@@ -16,6 +16,12 @@ CPA v6.10 removed the legacy `/v0/management/usage/{export,import}` HTTP endpoin
 - Optional JWT cookie-based password login
 - Retains usage events indefinitely by default; optional daily 03:00 retention cleanup is configurable
 
+## Output speed in Events
+
+**TPS** uses the same output total shown on the event. When `0 < ttft_ms < latency_ms` and the call is streaming or its stream flag is unknown, `≈` marks the estimate `output_tokens × 1000 / (latency_ms − ttft_ms)`. CPA may start the two timers at different moments or report first-packet timing. Hidden reasoning can also precede the first reported token, so short intervals can produce high estimates.
+
+For non-streaming calls or unusable TTFT, `avg` marks the average over the entire call. A missing or nonpositive output count or latency leaves the rate unavailable.
+
 ## Sessions (0.4.2)
 
 Start in **Events** and choose **View session** on a row or in its request-log dialog. The session opens with that request located, highlighted and expanded in one continuous list. Read requests oldest first: each expandable row shows **Request input**, **Response**, and tool calls/results. Earlier supplied conversation context is collapsed so repeated history does not overwhelm the page; it remains available in full. **Execution timeline** reveals compact observed usage bars. **Open request log** opens complete properties and raw content. The request-log dialog also offers **View request**, including records without a session ID; event rows only show the session link.

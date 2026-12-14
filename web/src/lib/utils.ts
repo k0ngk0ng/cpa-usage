@@ -1,3 +1,5 @@
+import type { UsageEventRecord } from "../api/types";
+
 export function formatNumber(n: number | undefined | null): string {
   if (n == null || !Number.isFinite(n)) return "0";
   if (n >= 1_000_000_000) return (n / 1_000_000_000).toFixed(2) + "B";
@@ -10,12 +12,16 @@ export function formatTokens(n: number | undefined | null): string {
   return formatNumber(n ?? 0);
 }
 
-export function formatOutputTPS(outputTokens: number, latencyMs: number): string {
+export function formatOutputTPS(event: Pick<UsageEventRecord, "output_tokens" | "latency_ms" | "ttft_ms" | "stream">): string {
+  const { output_tokens: outputTokens, latency_ms: latencyMs, ttft_ms: ttftMs, stream } = event;
   if (!Number.isFinite(outputTokens) || outputTokens <= 0) return "—";
   if (!Number.isFinite(latencyMs) || latencyMs <= 0) return "—";
-  const rate = (outputTokens * 1000) / latencyMs;
-  if (rate < 0.1) return "<0.1";
-  return rate >= 10_000 ? formatNumber(rate) : rate.toFixed(1);
+  const estimated = stream !== false && ttftMs > 0 && ttftMs < latencyMs;
+  const durationMs = estimated ? latencyMs - ttftMs : latencyMs;
+  const rate = (outputTokens * 1000) / durationMs;
+  if (rate < 0.1) return estimated ? "<0.1" : "avg <0.1";
+  const value = rate >= 10_000 ? formatNumber(rate) : rate.toFixed(1);
+  return estimated ? `≈${value}` : `avg ${value}`;
 }
 
 export function formatCost(n: number | undefined | null): string {
