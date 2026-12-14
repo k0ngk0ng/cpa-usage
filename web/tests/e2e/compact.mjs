@@ -64,7 +64,7 @@ try {
      fits: table.scrollWidth <= table.parentElement.clientWidth
    };
  })()`);
- assert.deepEqual(rates, {rate:"≈65.8",average:"avg 72.0",missing:"—",timing:"11.83s\nTTFT 11.04s",truncated:true,fits:true});
+ assert.deepEqual(rates, {rate:"65.8",average:"avg 72.0",missing:"—",timing:"11.83s\nTTFT 11.04s",truncated:true,fits:true});
  browser("screenshot",`${dir}/events-tps.png`);
  results.push({case:"events-output-tps-and-compact-columns",passed:true,rates});
  browser("set","viewport","1440","900");
@@ -153,7 +153,7 @@ try {
    return card.innerText;
  })()`);
  assert(mobileEvent.includes("TTFT 11.04s"));
- assert(mobileEvent.includes("≈65.8 TPS"));
+ assert(mobileEvent.split("\n").includes("65.8 TPS"));
  assert(evaluate(`document.querySelector('article [data-request-id="text-replay"]').closest("article").innerText`).includes("avg 72.0 TPS"));
  assert(evaluate('document.documentElement.scrollWidth <= innerWidth'));
  browser("screenshot",`${dir}/events-cached-mobile.png`);

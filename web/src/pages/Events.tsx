@@ -257,7 +257,7 @@ export default function EventsPage() {
       ),
     },
     {
-      header: <span title="≈ Output tokens ÷ (latency − TTFT) in seconds. avg uses full latency for non-streaming calls or unavailable TTFT.">TPS</span>,
+      header: <span title="Output tokens ÷ (latency − TTFT) in seconds. avg uses full latency for non-streaming calls or unavailable TTFT.">TPS</span>,
       className: "w-16",
       align: "right",
       cellClassName: "whitespace-nowrap",

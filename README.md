@@ -18,7 +18,7 @@ CPA v6.10 removed the legacy `/v0/management/usage/{export,import}` HTTP endpoin
 
 ## Output speed in Events
 
-**TPS** uses the same output total shown on the event. When `0 < ttft_ms < latency_ms` and the call is streaming or its stream flag is unknown, `≈` marks the estimate `output_tokens × 1000 / (latency_ms − ttft_ms)`. CPA may start the two timers at different moments or report first-packet timing. Hidden reasoning can also precede the first reported token, so short intervals can produce high estimates.
+**TPS** uses the same output total shown on the event. When `0 < ttft_ms < latency_ms` and the call is streaming or its stream flag is unknown, Events estimates TPS as `output_tokens × 1000 / (latency_ms − ttft_ms)`. CPA may start the two timers at different moments or report first-packet timing. Hidden reasoning can also precede the first reported token, so short intervals can produce high estimates.
 
 For non-streaming calls or unusable TTFT, `avg` marks the average over the entire call. A missing or nonpositive output count or latency leaves the rate unavailable.
 

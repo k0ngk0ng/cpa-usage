@@ -21,7 +21,7 @@ export function formatOutputTPS(event: Pick<UsageEventRecord, "output_tokens" | 
   const rate = (outputTokens * 1000) / durationMs;
   if (rate < 0.1) return estimated ? "<0.1" : "avg <0.1";
   const value = rate >= 10_000 ? formatNumber(rate) : rate.toFixed(1);
-  return estimated ? `≈${value}` : `avg ${value}`;
+  return estimated ? value : `avg ${value}`;
 }
 
 export function formatCost(n: number | undefined | null): string {
